@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  <h1>{{ slot.get_kind_display }} · {{ day|date:"j M" }}</h1>
+  <p>{% t "Saving makes this menu visible to all students. Check the recipe after changing dishes." "సేవ్ చేస్తే అందరికీ కనిపిస్తుంది. వంట సరుకుల జాబితా కూడా చూడండి." %}</p>
+  <form method="post" class="panel fields narrow">{% csrf_token %}{{ form.as_p }}<button class="btnx">{% icon 'save' %}{% t "Publish menu" "సేవ్ చేయండి" %}</button></form>
+{% endblock %}

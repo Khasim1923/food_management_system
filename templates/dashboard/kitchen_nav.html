@@ -1,0 +1,9 @@
+<nav class="module-nav" aria-label="Kitchen modules">
+  <a href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}>📈 Overview &amp; AI Insights</a>
+  <a href="{% url 'prep' %}" {% if active == 'prep' or active == 'plan' or active == 'stock' %}aria-current="page"{% endif %}>🧮 Prep Calculator</a>
+  <a href="{% url 'waste' %}" {% if active == 'waste' %}aria-current="page"{% endif %}>♻️ Waste &amp; NGO Alerts</a>
+  <a href="{% url 'menus' %}" {% if active == 'menus' or active == 'edit' %}aria-current="page"{% endif %}>📋 Menu Manager</a>
+  <a href="{% url 'roster' %}" {% if active == 'roster' or active == 'people' %}aria-current="page"{% endif %}>🎓 Student Roster</a>
+  <a href="{% url 'reports' %}" {% if active == 'reports' or active == 'reviews' or active == 'food_survey' %}aria-current="page"{% endif %}>📑 Records &amp; Feedback</a>
+{% if user.is_superuser %}<a href="{% url 'hostel_admin' %}">🔐 Hostel Admin</a>{% endif %}
+</nav>

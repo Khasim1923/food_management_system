@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="campus-hero">
+  <span class="campus-pill">🌱 Zero-waste campus dining • {{ today|date:"l, j F Y" }}</span>
+  <h1 class="gradient-heading">Smart Campus Food<br>Management System</h1>
+  <p>Real-time meal pre-booking, demand-based kitchen prep, hygiene &amp; sentiment feedback, and surplus food redistribution alerts — built for modern college hostels and cafeterias.</p>
+  <div class="hero-actions">
+    <a class="btnx" href="{% url 'food' %}">🥗 <span data-booking-label="View Today's Menu">{% if booking_open_today %}Pre-Book Today's Meals{% else %}View Today's Menu{% endif %}</span></a>
+    <a class="btnx secondary" href="{% url 'food_survey' %}">⭐ Rate Today's Meal</a>
+    <a class="btnx secondary" href="{% url 'kitchen_login' %}">👨‍🍳 Kitchen Command Center</a>
+    <a class="btnx secondary" href="{% url 'hostel_admin_login' %}">🔐 Hostel Admin</a>
+  </div>
+</section>
+<div class="grid four metric-grid">
+  <article class="panel metric accent-green"><div class="metric-label">Students booked today <span>👥</span></div><strong>{{ student_count }}</strong><small>{{ participation }}% of {{ active_students }} hostel residents</small><progress max="100" value="{{ participation }}" aria-label="Participation"></progress></article>
+  <article class="panel metric accent-blue"><div class="metric-label">Meals planned today <span>🍛</span></div><strong>{{ booked }}</strong><small>B: {{ meal_counts.1|default:0 }} • L: {{ meal_counts.2|default:0 }} • D: {{ meal_counts.3|default:0 }}</small></article>
+  <article class="panel metric accent-amber"><div class="metric-label">Meals saved today <span>♻️</span></div><strong>{{ skips }}</strong><small>Meal skips • Est. ₹{{ savings|floatformat:0 }} saved</small></article>
+  <article class="panel metric accent-purple"><div class="metric-label">Student satisfaction <span>⭐</span></div><strong>{% if responses %}{{ taste|floatformat:1 }}/5{% else %}—{% endif %}</strong><small>Hygiene score: {% if responses %}{{ hygiene|floatformat:1 }}/5{% else %}No ratings yet{% endif %}</small></article>
+</div>
+<section class="campus-section">
+  <div class="sectionhead"><h2>📋 Today's Rotating Menu ({{ today|date:"l" }})</h2><span class="campus-pill">Daily menu</span></div>
+  <div class="grid three">
+    {% for m in rows %}
+    <article class="panel menu-preview">
+      <div class="flex spread"><h3>{% if m.slot_id == 1 %}🍳{% elif m.slot_id == 2 %}🍛{% else %}🌙{% endif %} {{ m.kind }}</h3><span class="badgey {% if not m.is_open %}grey{% endif %}">{% if m.is_open %}Open{% else %}Closed{% endif %}</span></div>
+      <p>{{ m.name }}{% if m.sides %}, {{ m.sides }}{% endif %}</p>
+      {% if m.nonveg_name %}<small>Non-Veg: {{ m.nonveg_name }}</small>{% endif %}
+      <small>Serving: {{ m.slot.serve_start|time:"g:i A" }} – {{ m.slot.serve_end|time:"g:i A" }}</small><small>Booking cutoff: {{ m.slot.booking_cutoff|time:"g:i A" }}</small>
+    </article>
+    {% empty %}<div class="empty">No menu published for today. Kitchen staff can publish one in Menu Manager.</div>{% endfor %}
+  </div>
+  {% for m in rows %}{% if m.chef_note and forloop.first %}<div class="callout"><strong>✨ Chef's Note for {{ today|date:"l" }}</strong><small>{{ m.chef_note }}</small></div>{% endif %}{% endfor %}
+</section>
+<section class="campus-section">
+  <h2>How SmartFood Works</h2>
+  <div class="grid three mt-3">
+    <article class="panel"><h3>1. Pre-Book &amp; Get Digital Pass</h3><p>Select your meals and dietary category. Get a unique digital meal pass for staff verification and edit before the deadline.</p><a href="{% url 'food' %}">Open Booking Portal →</a></article>
+    <article class="panel"><h3>2. Share Meal Quality Feedback</h3><p>Rate taste, hygiene, portion adequacy and provide comments after receiving your meal.</p><a href="{% url 'food_survey' %}">Take Survey →</a></article>
+    <article class="panel"><h3>3. Smart Kitchen Analytics</h3><p>Explore demand charts, head-count planning, allergy alerts, safe surplus tracking, menus and CSV reports.</p><a href="{% url 'kitchen_login' %}">Staff Dashboard →</a></article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block body %}
+<div class="student-intro"><span class="campus-pill">🎓 Student portal • {{ today|date:"l, j F Y" }}</span><h1 class="gradient-heading">Welcome, {{ user.display }}!</h1><p>Pre-book your meals, view your digital meal pass and help reduce food waste on campus.</p><div class="flex"><a class="btnx" href="{% url 'food' %}">🥗 <span data-booking-label="Today's Menu">{% if booking_open_today %}Pre-Book Meals{% else %}Today's Menu{% endif %}</span></a><a class="btnx secondary" href="{% url 'history' %}">🎫 My Meal Passes</a><a class="btnx secondary" href="{% url 'food_survey' %}">⭐ Rate a meal</a></div></div>
+<section class="campus-section"><div class="sectionhead"><div><h2>Meals consumed this month</h2><small>{{ month_summary.start|date:"j M" }} – {{ month_summary.end|date:"j M Y" }} · verified servings</small></div><a href="{% url 'consumption' %}">Full monthly history →</a></div><div class="grid four metric-grid">
+<article class="panel metric accent-green"><div class="metric-label">Total consumed</div><strong>{{ month_summary.total }}</strong></article>
+<article class="panel metric accent-amber"><div class="metric-label">Breakfast</div><strong>{{ month_summary.breakfast }}</strong></article>
+<article class="panel metric accent-blue"><div class="metric-label">Lunch</div><strong>{{ month_summary.lunch }}</strong></article>
+<article class="panel metric accent-purple"><div class="metric-label">Dinner</div><strong>{{ month_summary.dinner }}</strong></article></div></section>
+<section class="campus-section"><div class="sectionhead"><h2>📋 Today's Meals</h2><a href="{% url 'food' %}">Weekly menu →</a></div>{% include "bookings/cards.html" %}</section>
+<div class="callout"><strong>Make your meal count.</strong><small>Daily booking opens at midnight and closes two hours before each serving time. Confirm or skip before that deadline. Show your pass code and college ID to kitchen staff.</small></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Hostel Administration{% endblock %}
+{% block body %}
+<div class="student-intro">
+  <span class="campus-pill">🔐 Hostel administration · {{ today|date:"l, j F Y" }}</span>
+  <h1 class="gradient-heading">Administration Dashboard</h1>
+  <p>Welcome, {{ user.display }}. Manage student accounts, meal schedules, contacts, and records.</p>
+  <div class="flex"><a class="btnx" href="{% url 'admin:accounts_user_add' %}">+ Add Student / Staff</a><a class="btnx secondary" href="{% url 'admin:index' %}">Full Django Admin →</a></div>
+</div>
+<div class="grid four metric-grid mt-4">
+  <article class="panel metric accent-green"><div class="metric-label">Active students</div><strong>{{ active_students }}</strong></article>
+  <article class="panel metric accent-blue"><div class="metric-label">Kitchen staff</div><strong>{{ staff_count }}</strong></article>
+  <article class="panel metric accent-amber"><div class="metric-label">Today's bookings</div><strong>{{ today_bookings }}</strong><small>{{ today_menu_count }} meals published</small></article>
+  <article class="panel metric accent-purple"><div class="metric-label">SMS-enabled contacts</div><strong>{{ sms_ready }}</strong></article>
+</div>
+<section class="campus-section">
+  <div class="sectionhead"><h2>Management</h2></div>
+  <div class="grid three admin-actions">
+    <a class="panel" href="{% url 'people' %}"><h3>🎓 Manage Accounts</h3><p>Add, update, deactivate, or delete unused accounts. Edit student contact details.</p><strong>Open accounts →</strong></a>
+    <a class="panel" href="{% url 'menus' %}"><h3>📋 Menu Manager</h3><p>Publish meals, update dishes, and set prices.</p><strong>Manage menu →</strong></a>
+    <a class="panel" href="{% url 'admin:meals_schedule_changelist' %}"><h3>🕒 Serving Schedules</h3><p>Adjust serving times; booking cutoffs are automatically two hours earlier.</p><strong>Edit schedule →</strong></a>
+    <a class="panel" href="{% url 'admin:bookings_mealreminder_changelist' %}"><h3>🔔 Reminder Log</h3><p>Inspect SMS outcomes and in-app reminders without resending duplicates.</p><strong>View reminders →</strong></a>
+    <a class="panel" href="{% url 'stock' %}"><h3>📦 Inventory &amp; Stock</h3><p>Review ingredients, quantities, and stock movements.</p><strong>Manage stock →</strong></a>
+    <a class="panel" href="{% url 'home' %}"><h3>📊 Kitchen Operations</h3><p>View bookings, verification, feedback, and waste analytics.</p><strong>Open kitchen dashboard →</strong></a>
+  </div>
+</section>
+<section class="campus-section">
+<div class="sectionhead"><div><h2>Student meal consumption</h2><small>Verified servings during {{ start|date:"j M" }} – {{ end|date:"j M Y" }}</small></div><form method="get" class="flex month-filter"><label for="admin-month">Month</label><input id="admin-month" type="month" name="month" value="{{ selected_month }}" max="{{ current_month }}"><button class="btnx">View</button></form></div>
+<div class="panel table-responsive"><table class="table"><thead><tr><th>Registration</th><th>Name</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Total consumed</th><th>Manage</th></tr></thead><tbody>{% for s in monthly_students %}<tr><td>{{ s.username }}</td><td>{{ s.display }}{% if not s.is_active %} <small>Inactive</small>{% endif %}</td><td>{{ s.breakfast }}</td><td>{{ s.lunch }}</td><td>{{ s.dinner }}</td><td><strong>{{ s.total }}</strong></td><td><a href="{% url 'admin:accounts_user_change' s.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="7">No students yet.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="campus-section"><h2>Today's reminders</h2><div class="panel mt-3">{% for r in reminder_statuses %}<div class="line"><span>{{ r.sms_status }}</span><strong>{{ r.total }}</strong></div>{% empty %}<small>No reminder worker records for today.</small>{% endfor %}<a href="{% url 'admin:bookings_mealreminder_changelist' %}">View detailed log →</a></div></section>
+{% endblock %}

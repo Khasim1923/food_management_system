@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  <h1>{% t "Meal feedback" "భోజనంపై అభిప్రాయం" %}</h1>
+  {% if user.kitchen %}
+    <p>Hygiene average: {{ hygiene_avg|floatformat:1|default:"—" }}/5.</p><p>{% t 'Ratings from students who received a meal.' 'భోజనం తీసుకున్న విద్యార్థుల రేటింగ్స్.' %}</p>
+    <div class="panel flex spread"><h2>{{ avg|floatformat:1|default:'—' }} / 5 · {{ total }} {% t 'reviews' 'అభిప్రాయాలు' %}</h2><div class="flex">{% for q in quantities %}<span class="badgey">{{ q.quantity }} · {{ q.n }}</span>{% endfor %}</div></div>
+  {% else %}
+    <p>{% t 'You can rate each meal once after staff mark it served.' 'వడ్డించిన ప్రతి భోజనానికి ఒక్కసారి రేటింగ్ ఇవ్వవచ్చు.' %}</p>
+    <div class="stack">{% for m in pending %}<article class="panel"><h2>{{ m|mealname:te }} · {{ m.name }}</h2>
+      {% if m.can_rate %}
+        <form class="fields" method="post" action="{% url 'rate' m.pk %}">
+          {% csrf_token %}
+          <fieldset>
+            <legend>{% t 'How was the taste? (1 = poor, 5 = great)' 'రుచి ఎలా ఉంది? (1 = బాగాలేదు, 5 = చాలా బాగుంది)' %}</legend>
+            <div class="flex">{% for n in '12345' %}<label class="option"><input type="radio" required name="rating" value="{{ n }}"><span>{{ n }} {% icon 'star' %}</span></label>{% endfor %}</div></fieldset>
+          <fieldset><legend>How was the hygiene? (1–5)</legend><div class="flex">{% for n in '12345' %}<label class="option"><input required type="radio" name="hygiene" value="{{ n }}"><span>{{ n }} ★</span></label>{% endfor %}</div></fieldset>
+          <fieldset>
+            <legend>{% t 'How much food did you get?'  'భోజనం సరిపోయిందా?' %}</legend>
+            <div class="flex">
+              <label class="option">
+                <input required type="radio" name="quantity" value="Less">
+                <span>{% t 'Too little' 'తక్కువ' %}</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="quantity" value="Enough">
+                <span>{% t 'Enough' 'సరిపోయింది' %}</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="quantity" value="Excess">
+                <span>{% t 'Too much' 'ఎక్కువ' %}</span>
+              </label>
+            </div>
+          </fieldset>
+          <label for="comment{{ m.pk }}">{% t "Comment (optional)" "ఇంకేమైనా చెప్పాలనుకుంటే" %}</label>
+          <textarea name="comment" maxlength="300" id="comment{{m.pk}}"></textarea>
+          <button class="btnx">{% icon 'send' %}{% t 'Send feedback' 'పంపండి' %}</button>
+        </form>
+  {% else %}<small>{% t 'Feedback time' 'అభిప్రాయం తెలిపే సమయం' %} {{ m.slot.feedback_start|time:"g:i A" }} – {{ m.slot.feedback_end|time:"g:i A" }}</small>{% endif %}</article>
+  {% empty %}
+    <div class="empty">{% t "You have no meals waiting for feedback." "రేటింగ్ ఇవ్వాల్సిన భోజనాలు లేవు." %}</div>
+  {% endfor %}
+  </div>
+{% endif %}
+<div class="sectionhead">
+  <h2>{% t 'Past feedback' 'గత అభిప్రాయాలు' %}</h2>
+</div>
+<div class="stack">{% for f in rows %}<div class="panel"><div class="flex spread"><h3>{{ f.attendance.booking.meal.name }}</h3><span class="badgey">{% icon 'star' %} {{ f.rating }} / 5 · {{ f.quantity }} · Hygiene {{ f.hygiene }}/5 · {{ f.sentiment }}</span></div><small>{{ f.attendance.booking.meal.day|date:'D, j M Y' }}</small>{% if f.comment %}<p class="mt-2 mb-0">{{ f.comment }}</p>{% endif %}</div>
+{% empty %}
+  <div class="empty">{% t "No ratings yet." "ఇంకా రేటింగ్స్ లేవు." %}</div>
+{% endfor %}
+</div>
+{% endblock %}

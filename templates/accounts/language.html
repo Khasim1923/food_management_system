@@ -1,0 +1,7 @@
+{% load ui %}
+<form method="post" action="{% url 'language' %}">
+  {% csrf_token %}
+  <input type="hidden"
+         name="next"
+         value="{{ request.get_full_path }}"><button class="lang">{% icon 'languages' %} {% t "తెలుగు" "English" %}</button>
+</form>

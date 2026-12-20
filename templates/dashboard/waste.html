@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  {% t "Record waste" "వ్యర్థాల నమోదు" as title %}
+  {% include "meals/select.html" %}
+  {% if m %}
+    {% if m.waste %}<div class="panel"><span class="badgey">{% t 'Meal closed' 'వడ్డింపు ముగిసింది' %}</span><h2 class="mt-3">{{ m.waste.discarded }} kg · {{ m.waste.percent }}% {% t 'wasted' 'వృథా' %}</h2><p>{% t 'Unserved' 'మిగిలింది' %} {{ m.waste.leftover }} kg · {% t 'Retained' 'దాచినది' %} {{ m.waste.reusable }} kg · {% t 'Plate waste' 'ప్లేట్లలో మిగిలినది' %} {{ m.waste.plate }} kg</p><div class="line"><span>Safe surplus / actual distribution</span><strong>{{ m.waste.surplus_people }} / {{ m.waste.donated_people }} portions</strong></div>{% if m.waste.surplus_people >= 10 and m.waste.donated_people < m.waste.surplus_people %}<div class="notice">Surplus alert — coordinate remaining safe portions with an authorized partner.</div>{% endif %}<a href="{% url 'reports' %}?day={{ day|date:'Y-m-d' }}">{% t 'View reports' 'నివేదికలు' %} {% icon 'arrow-right' %}</a></div>
+    <form method="post" class="panel fields narrow mt-3">{% csrf_token %}<input type="hidden" name="action" value="surplus"><input type="hidden" name="meal" value="{{ m.pk }}"><h3>Update surplus distribution</h3><p>Enter actual safely assessed portions and recipient. This does not change the closed meal's waste weights.</p>{{ surplus_form.as_p }}<button class="btnx">Save surplus record</button></form>
+  {% elif day > today %}
+    <div class="empty">{% t 'Record weights after serving.' 'వడ్డించిన తర్వాత నమోదు చేయండి.' %}</div>
+  {% else %}
+    <form method="post" class="panel fields narrow">
+      {% csrf_token %}
+      <input name="meal" value="{{ m.pk }}" type="hidden">
+      <h3>{% t 'Weigh food after serving' 'వడ్డించిన తరువాత బరువు చూడండి' %}</h3>
+      <p>{% t 'All quantities are in kilograms. Count plate waste as part of served food.' 'అన్నీ కిలోలలో రాయండి. వడ్డించిన బరువులో ప్లేట్లలో మిగిలినది కూడా ఉంటుంది.' %}</p>
+      <div class="callout"><strong>Safe surplus and NGO alerts</strong><small>Record only staff-assessed safe surplus. If 10 or more portions remain, coordinate with an authorized partner and record only actual distribution. Do not redistribute plate waste.</small></div>
+      {{ form.non_field_errors }}
+      {% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}
+      <div class="notice mt-3" aria-live="polite">{% t 'Discarded' 'వృథా' %} <strong id="discard">—</strong></div>
+      <button class="btnx"
+              data-confirm="{% t 'Finish serving and save weights?' 'వడ్డింపు ముగించి సేవ్ చేయాలా?' %}"
+              data-detail="{% t 'This closes booking and serving for this meal.' 'ఈ భోజనానికి బుకింగ్, వడ్డింపు ముగుస్తాయి.' %}">{% t 'Close meal & save' 'ముగించి సేవ్ చేయండి' %}</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

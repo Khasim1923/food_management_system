@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Prep Calculator{% endblock %}
+{% block body %}
+{% include "dashboard/kitchen_header.html" %}
+{% include "dashboard/kitchen_nav.html" %}
+<div class="callout"><strong>🧮 Head-Count Cooking Plan</strong><small>Each meal plan uses confirmed bookings plus a lean 3% buffer, capped to the active student count.</small></div>
+<div class="grid three">
+{% for m in rows %}<article class="panel metric {% if m.slot_id == 1 %}accent-amber{% elif m.slot_id == 2 %}accent-green{% else %}accent-purple{% endif %}">
+  <div class="flex spread"><h3>{% if m.slot_id == 1 %}🍳{% elif m.slot_id == 2 %}🍛{% else %}🌙{% endif %} {{ m.kind }}</h3><span class="badgey">{{ m.booked }} Booked</span></div>
+  <strong>{{ m.recommended }} people</strong><small>Recommended head count (+{{ m.buffer }} buffer)</small>
+  <div class="line mt-3"><small>Pre-Booked Students</small><b>{{ m.booked }} people</b></div><div class="line"><small>Safety Buffer (3%)</small><b>+{{ m.buffer }} people</b></div><div class="line"><small>Veg / Non-Veg Split</small><b>{{ m.veg }} / {{ m.nonveg }}</b></div>
+  <a class="btnx wide mt-3" href="{% url 'plan' %}?day={{ day|date:'Y-m-d' }}&amp;meal={{ m.pk }}">Calculate ingredients →</a>
+</article>{% empty %}<div class="empty">Publish a menu before calculating demand.</div>{% endfor %}
+</div><div class="mt-4"><a class="btnx secondary" href="{% url 'stock' %}">📦 Inventory &amp; Stock</a></div>
+{% endblock %}

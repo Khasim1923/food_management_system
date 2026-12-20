@@ -1,0 +1,12 @@
+<section class="kitchen-header">
+  <span class="campus-pill">📊 Live operations • {{ day|date:"l, j F Y" }}</span>
+  <div class="sectionhead"><div><h1 class="gradient-heading">Kitchen Command Center</h1><p>Signed in as <strong>{{ user.display }}</strong> • Head-count forecasting, surplus distribution &amp; menu settings.</p></div><form method="get"><label class="visually-hidden" for="date">Date</label><input type="date" id="date" name="day" value="{{ day|date:'Y-m-d' }}" onchange="this.form.submit()"></form></div>
+  <div class="flex export-links">
+    <a class="btnx" href="{% url 'serve' %}">🍽️ Meal Verification</a>
+    <a class="btnx secondary" href="{% url 'export_data' 'students' %}">⬇ Students CSV</a>
+    <a class="btnx secondary" href="{% url 'export_data' 'bookings' %}">⬇ Bookings CSV</a>
+    <a class="btnx secondary" href="{% url 'export_data' 'surveys' %}">⬇ Surveys CSV</a>
+    <a class="btnx secondary" href="{% url 'export_data' 'waste' %}">⬇ Waste CSV</a>
+    {% if user.is_superuser %}<a class="btnx secondary" href="{% url 'admin:index' %}">Administration</a>{% endif %}
+  </div>
+</section>

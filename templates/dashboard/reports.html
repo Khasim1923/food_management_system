@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  <div class="sectionhead top"><h1>{% t 'Kitchen reports' 'నివేదికలు' %}</h1><div class="flex tools"><a class="btnx secondary"
+                                                                                                        href="?day={{ day|date:'Y-m-d' }}&amp;range={{ days }}&amp;csv=1">{% icon 'download' %} CSV</a><button class="btnx secondary" id="print">{% icon 'printer' %} PDF</button></div></div>
+  <form class="flex tools mb-4">
+    <select aria-label="Time period" name="range">
+      <option value="7">{% t '7 days' '7 రోజులు' %}</option>
+      <option value="30" {% if days == 30 %}selected{% endif %}>{% t '30 days' '30 రోజులు' %}</option>
+    </select>
+    <label>
+      {% t 'Ending' 'చివరి తేదీ' %}
+      <input type="date"
+             name="day"
+             value="{{ day|date:'Y-m-d' }}"></label><button class="btnx">{% t 'View' 'చూడండి' %}</button>
+  </form>
+  <div class="grid three"><div class="panel stat"><small>{% t 'Cooked' 'వండినది' %}</small><strong>{{ cooked|floatformat:2 }} kg</strong></div>
+    <div class="panel stat"><small>{% t 'Discarded' 'వృథా' %}</small><strong>{{ kg|floatformat:2 }} kg</strong></div>
+    <div class="panel stat"><small>{% t 'Waste rate' 'వ్యర్థాల శాతం' %}</small><strong>{{ percent|default_if_none:'—' }}{% if cooked %}%{% endif %}</strong></div></div>
+  <div class="panel mt-3">
+    <h2>{% t 'Daily waste' 'రోజువారీ వృథా' %}</h2>
+    <p>{% t 'Discarded leftovers + plate waste, as a share of cooked food. A dash means no record.' 'వండిన దాంట్లో పారేసిన ఆహారం శాతం. నమోదు లేకపోతే గీత కనిపిస్తుంది.' %}</p>
+    {% for d,x in data.items %}<div class="bar"><span>{{ d|date:"d M" }}</span><progress value="{{ x.pct }}" max="100" aria-label="{{ d }}"></progress><strong>{% if x.n %}{{ x.pct }}%{% else %}—{% endif %}</strong></div>{% endfor %}
+    <small class="mt-3">{% t 'Estimated loss' 'అంచనా నష్టం' %} ₹{{ lost|floatformat:2 }} · {% t 'Booked portions × unit cost × waste rate. Excludes meals without weights or cost.' 'బుకింగ్స్ × ధర × వృథా శాతం. ధర, బరువు నమోదైన భోజనాలు మాత్రమే.' %}</small></div>
+  <div class="sectionhead">
+    <h2>{% t 'Meal details' 'భోజన వివరాలు' %}</h2>
+  </div>
+  <div class="panel table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% t 'Date & meal' 'తేదీ, పూట' %}</th>
+          <th>{% t 'Booked' 'బుక్ చేసినవి' %}</th>
+          <th>{% t 'Estimate' 'అంచనా' %}</th>
+          <th>{% t 'Served' 'వడ్డించినవి' %}</th>
+          <th>{% t 'Discarded' 'వృథా' %}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for x in rows %}<tr><td>{{ x.day|date:"d M" }} · {{ x|mealname:te }}</td><td>{{ x.booked }}</td><td>{% if x.pred %}{{ x.pred.expected }}{% else %}—{% endif %}</td><td>{{ x.collected }}</td><td>{% if x.waste %}{{ x.waste.discarded }} kg{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="5">—</td></tr>{% endfor %}</tbody></table></div>
+      {% if ranking %}<div class="sectionhead"><h2>{% t 'Menu suggestions' 'మెనూ సూచనలు' %}</h2></div><div class="panel"><small>{% t 'Simple score for closed meals. 60% attendance rate + 40% food kept or eaten. Averaged by dish.' 'వంటకం సగటు స్కోర్. 60% హాజరు + 40% వృథా కాని ఆహారం.' %}</small>{% for score,name in ranking %}<div class="line">{{ name }} <strong>{{ score }} / 100</strong></div>{% endfor %}</div>{% endif %}
+{% endblock %}

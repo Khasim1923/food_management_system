@@ -1,0 +1,65 @@
+{% load ui %}
+<div class="grid three">
+  {% for m in rows %}
+    <article class="panel meal">
+      <div class="flex spread">
+        <div class="flex"><span class="tile tone{{ m.slot_id }}">{% if m.slot_id == 1 %}{% icon 'sunrise' %}{% elif m.slot_id == 2 %}{% icon 'sun' %}{% else %}{% icon 'moon' %}{% endif %}</span><div><h3>{{ m|mealname:te }}</h3><small>{{ m.slot.serve_start|time:'g:i A' }} – {{ m.slot.serve_end|time:'g:i A' }}</small></div></div>
+        {% if m.eaten %}
+          <span class="badgey">{% t 'Served' 'వడ్డించారు' %}</span>
+        {% elif m.choice.attending %}
+          <span class="badgey">{% icon "check" %} {% t 'Booked' 'బుక్ అయింది' %}</span>
+        {% elif m.choice %}
+          <span class="badgey grey">{% t 'Skipped' 'వద్దు' %}</span>
+        {% elif m.available %}
+          <span class="badgey" data-booking-open-badge>{% t 'Open' 'తెరిచి ఉంది' %}</span>
+        {% else %}<span class="badgey grey">{% if m.next_open %}Not open yet{% else %}Closed{% endif %}</span>
+        {% endif %}
+      </div>
+      <div class="mealtext">
+        <h3>{{ m.name }}</h3>
+        <p>{{ m.sides }}</p>{% if m.nonveg_allowed %}<small>Non-Veg: {{ m.nonveg_name }}</small>{% endif %}
+      </div>
+      {% if m.choice.attending %}<div class="pass-card"><small>Digital meal pass</small><strong>{{ m.choice.pass_code }}</strong><small>{{ m.choice.get_category_display }} • Show your college ID to staff</small></div>{% endif %}
+      <small class="booking-cutoff">Booking opens {{ m.begin|date:"j M, g:i A" }} • closes {{ m.end|date:"j M, g:i A" }}</small>
+      {% if m.available and m.left %}
+        {% if not m.choice %}<div class="booking-reminder" data-reminder-deadline="{{ m.end|date:'c' }}" {% if not m.reminder_due %}hidden{% endif %} role="status">🔔 Reminder: your choice for {{ m.kind }} is due by <strong>{{ m.end|date:"g:i A" }}</strong>. Book or skip before the deadline.</div>{% endif %}
+        <form method="post" action="{% url 'book' m.pk %}" data-booking-deadline="{{ m.end|date:'c' }}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label for="category{{ m.pk }}">Food category</label>
+          <select name="category" id="category{{ m.pk }}"><option value="veg" {% if m.choice.category != "nonveg" %}selected{% endif %}>Veg</option>{% if m.nonveg_allowed %}<option value="nonveg" {% if m.choice.category == "nonveg" %}selected{% endif %}>Non-Veg</option>{% endif %}</select>
+          <div class="flex mt-2">
+            {% if not m.choice.attending or m.nonveg_allowed %}
+              <button class="btnx grow"
+                      name="choice"
+                      value="yes"
+                      {% if m.left == 1 %}data-confirm="Final choice. Book this meal?"{% endif %}>{% icon 'check' %}{% if m.choice.attending %}Update{% else %}{% t 'Book meal' 'బుక్ చేయండి' %}{% endif %}</button>
+            {% endif %}
+            {% if not m.choice or m.choice.attending %}
+              <button class="btnx secondary grow"
+                      name="choice"
+                      value="no"
+                      data-confirm="{% if m.choice %}{% t 'Cancel this booking?' 'బుకింగ్ రద్దు చేయాలా?' %}{% else %}{% t 'Skip this meal?' 'ఈ భోజనం వద్దా?' %}{% endif %}"
+                      data-detail="{{ m.name }} · {{ m.day|date:'j M' }} · {% t 'Choices left after this' 'తర్వాత మిగిలే అవకాశాలు' %} {{ m.left|add:'-1' }}">
+                {% if m.choice %}
+                  {% t 'Cancel booking' 'రద్దు చేయండి' %}
+                {% else %}
+                  {% t 'Skip' 'వద్దు' %}
+                {% endif %}
+              </button>
+            {% endif %}
+          </div>
+          <small>{{ m.left }} {% t 'of 3 choices left' ' / 3 అవకాశాలు మిగిలాయి' %} · <span data-end="{{ m.end|date:'c' }}">Until {{ m.end|date:"g:i A" }}</span></small></form>
+        <div class="callout deadline-closed" hidden role="status"><strong>Booking closed</strong><small>The two-hour cutoff has passed. Refresh to see current meal availability.</small></div>
+      {% elif m.can_rate %}<a class="btnx secondary" href="{% url 'reviews' %}">{% icon "star" %}{% t 'Rate meal' 'రేటింగ్ ఇవ్వండి' %}</a><small class="text-center">{% t 'Served at' 'వడ్డించిన సమయం' %} {{ m.choice.attendance.served|date:'g:i A' }}</small>
+      {% elif m.eaten %}<small>{% t 'Served at' 'వడ్డించిన సమయం' %} {{ m.choice.attendance.served|date:"g:i A" }}</small>
+      {% elif m.next_open %}<small>{% icon 'clock-3' %} {% t 'Booking opens' 'బుకింగ్ మొదలు' %} {{ m.begin|date:'D, j M · g:i A' }}</small>
+      {% elif not m.left %}
+        <small>{% t 'All 3 choices used' '3 అవకాశాలు ముగిశాయి' %}</small>
+      {% else %}
+        <small>{% icon 'lock-keyhole' %} {% t 'Booking closed' 'బుకింగ్ ముగిసింది' %}</small>
+      {% endif %}
+    </article>{% empty %}
+    <div class="empty">{% t 'The kitchen hasn’t published this menu yet.' 'మెనూ ఇంకా రాలేదు.' %}</div>
+  {% endfor %}
+</div>

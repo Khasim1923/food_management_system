@@ -1,0 +1,5 @@
+{% load ui %}
+<div class="sectionhead top"><h1>{{ title }}</h1>{% include "dashboard/date.html" %}</div>
+<div class="tabs">{% for x in rows %}<a {% if x.pk == m.pk %}aria-current="true"{% endif %}
+                                        href="?day={{ day|date:'Y-m-d' }}&amp;meal={{ x.pk }}">{{ x|mealname:te }}</a>{% empty %}{% include "meals/missing.html" %}{% endfor %}</div>
+{% if m %}<div class="sectionhead"><h2>{{ m.name }}</h2><small>{{ m.day|date:'D, j M' }} · {{ m.slot.serve_start|time:'g:i A' }} – {{ m.slot.serve_end|time:'g:i A' }}</small></div>{% endif %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if portal == "admin" %}Hostel Admin Login{% elif portal == "kitchen" %}Kitchen Staff Login{% else %}Student Authentication{% endif %}{% endblock %}
+{% block guest %}
+<div class="login-wrap">
+  <section class="panel login-card">
+    <div class="login-header">
+      <span class="campus-pill">{% if portal == "admin" %}🔐 Hostel administration{% elif portal == "kitchen" %}👨‍🍳 Staff access{% else %}🎓 Student portal{% endif %}</span>
+      <h1>{% if portal == "admin" %}Hostel Admin Login{% elif portal == "kitchen" %}Kitchen Command Center{% else %}Student Authentication{% endif %}</h1>
+      <p>{% if portal == "admin" %}Manage students, staff, menu schedules, and reminder records.{% elif portal == "kitchen" %}Sign in to manage meals, inventory, and service.{% else %}Sign in to book meals and track your monthly consumption.{% endif %}</p>
+    </div>
+    <div class="login-portals" aria-label="Choose portal">
+      <a {% if portal == "student" %}aria-current="page"{% endif %} href="{% url 'student_login' %}">Student</a>
+      <a {% if portal == "kitchen" %}aria-current="page"{% endif %} href="{% url 'kitchen_login' %}">Kitchen</a>
+      <a {% if portal == "admin" %}aria-current="page"{% endif %} href="{% url 'hostel_admin_login' %}">Admin</a>
+    </div>
+    <form method="post" class="fields">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.errors %}<div class="notice error" role="alert">{{ form.non_field_errors }}{{ form.username.errors }}{{ form.password.errors }}</div>{% endif %}
+      <label for="{{ form.username.id_for_label }}">{% if portal == "student" %}Registration Number{% else %}Username{% endif %}</label>
+      {{ form.username }}
+      <label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}
+      <button class="btnx wide">{% if portal == "admin" %}Sign In to Administration{% elif portal == "kitchen" %}Sign In to Kitchen Dashboard{% else %}Sign In to Student Portal{% endif %} →</button>
+    </form>
+    <div class="callout login-note">
+      <strong>ℹ️ {% if portal == "admin" %}Administrator access{% elif demo %}Demo accounts{% else %}Need help signing in?{% endif %}</strong>
+      <small>{% if portal == "admin" %}Use the superuser account created during setup (for example, hosteladmin).{% elif demo %}{% if portal == "kitchen" %}Staff username: kitchen.{% else %}Demo registration numbers: Y24CM133–Y24CM198.{% endif %} Use the password you set during setup.{% else %}Contact your hostel administrator to obtain or reset your account.{% endif %}</small>
+    </div>
+  </section>
+</div>
+{% endblock %}

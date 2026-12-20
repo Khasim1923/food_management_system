@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Kitchen Dashboard{% endblock %}
+{% block body %}
+{% include "dashboard/kitchen_header.html" %}
+<div class="grid four metric-grid">
+  <article class="panel metric accent-green"><div class="metric-label">Today's meals booked <span>🍽️</span></div><strong>{{ booked }}</strong><small>B: {{ meal_counts.1|default:0 }} • L: {{ meal_counts.2|default:0 }} • D: {{ meal_counts.3|default:0 }}</small></article>
+  <article class="panel metric accent-blue"><div class="metric-label">NGO distributed (7 days) <span>🤝</span></div><strong>{{ donated }}</strong><small>Portions distributed • {{ donated_pct }}% of recorded safe surplus</small></article>
+  <article class="panel metric accent-red"><div class="metric-label">7-day actual waste rate <span>📉</span></div><strong>{% if week_rate != None %}{{ week_rate }}%{% else %}—{% endif %}</strong><small>Discarded food as share of cooked weight</small></article>
+  <article class="panel metric accent-purple"><div class="metric-label">Taste &amp; hygiene <span>⭐</span></div><strong>{% if responses %}{{ taste|floatformat:1 }}/5{% else %}—{% endif %}</strong><small>Hygiene: {{ hygiene|floatformat:1|default:"—" }} • {{ responses }} responses</small></article>
+</div>
+{% include "dashboard/kitchen_nav.html" %}
+{{ chart_data|json_script:"chart-data" }}
+<div class="grid chart-grid">
+  <article class="panel chart-panel"><div class="flex spread"><h3>7-Day Meal Demand Trend</h3><span class="badgey">Pre-Booked Count</span></div><div class="chart-legend"><span><i class="key breakfast"></i>Breakfast</span><span><i class="key lunch"></i>Lunch</span><span><i class="key dinner"></i>Dinner</span></div><canvas id="demand-chart" height="265" role="img" aria-label="Seven-day meal demand grouped bar chart"></canvas></article>
+  <article class="panel chart-panel"><div class="flex spread"><h3>7-Day Waste % vs Target (7%)</h3><span class="badgey grey">Avg {{ week_rate|default_if_none:"—" }}{% if week_rate != None %}%{% endif %}</span></div><div class="chart-legend"><span><i class="key waste"></i>Actual waste %</span><span><i class="key target"></i>Target (7%)</span></div><canvas id="waste-chart" height="265" role="img" aria-label="Waste percentage compared to 7 percent target"></canvas></article>
+</div>
+<details class="panel mt-3"><summary>Show chart data</summary><div class="table-responsive"><table class="table"><thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Waste %</th></tr></thead><tbody>{% for x in chart_data %}<tr><td>{{ x.date }}</td><td>{{ x.meals.0 }}</td><td>{{ x.meals.1 }}</td><td>{{ x.meals.2 }}</td><td>{{ x.waste|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div></details>
+<div class="grid chart-grid mt-3">
+  <article class="panel"><h2>💡 Smart Kitchen Recommendations</h2>
+    <div class="line recommendation"><span>✅</span><div><strong>Plan portions from pre-bookings</strong><small>Use the prep calculator to allow a 3% safety buffer.</small></div></div>
+    <div class="line recommendation"><span>{% if week_rate > 7 %}🚨{% else %}♻️{% endif %}</span><div><strong>{% if week_rate > 7 %}Weekly Waste High ({{ week_rate }}%){% else %}Waste monitoring{% endif %}</strong><small>Target: 7% of cooked weight. Review safe surplus after service.</small></div></div>
+    <div class="line recommendation"><span>🥜</span><div><strong>Allergy alerts ({{ allergies|length }})</strong>{% for student in allergies %}<small>{{ student.display }} ({{ student.username }}): {{ student.allergies }}</small>{% empty %}<small>No allergies recorded for today's booked students.</small>{% endfor %}</div></div>
+  </article>
+  <article class="panel"><h2>Today's Diet Mix</h2><div class="diet-data"><div><span class="badgey">Veg</span><strong>{{ veg }}</strong></div><div><span class="badgey grey">Non-Veg</span><strong>{{ nonveg }}</strong></div></div><small>Counts represent booked meals, not unique students.</small><div class="line"><span>Meals verified as served</span><strong>{{ served }}</strong></div></article>
+</div>
+{% endblock %}

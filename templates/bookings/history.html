@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  <div class="sectionhead top"><h1>{% t "My bookings" "నా బుకింగ్స్" %}</h1><a class="btnx secondary" href="{% url 'consumption' %}">Monthly consumption →</a></div>
+  <p>{% t "See what you booked, skipped and collected." "మీ బుకింగ్స్, తీసుకున్న భోజనాలు ఇక్కడ చూడండి." %}</p>
+  <div class="stack">
+    {% for b in rows %}
+      <div class="panel flex spread">
+        <div>
+          <small>{{ b.meal.day|date:"D, j M Y" }} · {{ b.meal|mealname:te }}</small>
+          <h3 class="mt-2">{{ b.meal.name }}</h3>{% if b.attending %}<small>Pass: {{ b.pass_code }} • {{ b.get_category_display }}</small>{% endif %}
+        </div>
+      {% if b.attendance %}<span class="badgey">{% icon 'check-check' %}{% t 'Served' 'వడ్డించారు' %} · {{ b.attendance.served|date:'g:i A' }}</span>
+    {% elif b.attending %}
+      <span class="badgey">{% t 'Booked' 'బుక్ అయింది' %}</span>
+    {% else %}
+      <span class="badgey grey">{% t 'Skipped' 'వద్దు' %}</span>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="empty">{% t "No bookings yet." "ఇంకా బుకింగ్స్ లేవు." %} <a href="{% url 'menus' %}">{% t "View menu" "మెనూ చూడండి" %}</a></div>
+{% endfor %}
+</div>
+{% endblock %}

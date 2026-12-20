@@ -1,0 +1,8 @@
+{% load ui %}
+<form class="flex dateform">
+  <input aria-label="Date"
+         type="date"
+         name="day"
+         value="{{ day|date:'Y-m-d' }}"
+         required><button class="btnx secondary">{% t "View" "చూడండి" %}</button>
+</form>

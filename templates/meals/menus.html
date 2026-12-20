@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  <h1>
+    {% if user.kitchen %}
+      {% t "Manage menu" "మెనూ మార్చండి" %}
+    {% else %}
+      {% t "Weekly menu" "వారపు మెనూ" %}
+    {% endif %}
+  </h1>
+  <p>{% t 'Choose a day to see meals and serving times.' 'రోజును ఎంచుకుని మెనూ చూడండి.' %}</p>
+  <div class="callout"><strong>Daily pre-booking</strong><small>Booking opens at 12:00 AM on the meal's date and closes two hours before serving begins. Today only: future menus can be viewed but not booked.</small></div>
+  <div class="days">{% for d in days %}<a {% if d == day %}aria-current="date"{% endif %}
+                                          href="?day={{ d|date:'Y-m-d' }}"><small>{% if d == today %}{% t 'Today' 'నేడు' %}{% else %}{{ d|date:'D' }}{% endif %}</small><strong>{{ d|date:'j' }}</strong></a>{% endfor %}</div>
+  <div class="sectionhead">
+    <h2>{{ day|date:'l, j F' }}</h2>
+  </div>
+  {% if user.kitchen %}
+    <div class="stack">
+      {% for slot,m in slots %}
+        <div class="panel flex spread"><div><small>{% if te %}{% cycle "అల్పాహారం" "మధ్యాహ్న భోజనం" "రాత్రి భోజనం" %}{% else %}{{ slot.get_kind_display }}{% endif %} · {{ slot.serve_start|time:'g:i A' }} – {{ slot.serve_end|time:'g:i A' }}</small><h3 class="mt-2">{{ m.name|default:'No dish yet' }}</h3>{{ m.sides }}</div>
+          <a class="btnx secondary"
+             href="{% url 'edit' slot.pk %}?day={{ day|date:'Y-m-d' }}">
+            {% if m %}
+              {% icon 'pencil' %}{% t 'Edit menu' 'మార్చండి' %}
+            {% else %}
+              {% icon 'plus' %}{% t 'Add meal' 'చేర్చండి' %}
+            {% endif %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "bookings/cards.html" %}
+  {% endif %}
+{% endblock %}

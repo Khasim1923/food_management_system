@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Monthly Meal Consumption{% endblock %}
+{% block body %}
+<div class="student-intro"><span class="campus-pill">🎓 My meal history</span><h1 class="gradient-heading">Monthly Meal Consumption</h1><p>Only meals verified as served to you are counted. Booked, canceled, skipped or uncollected meals are excluded.</p></div>
+<div class="sectionhead"><div><h2>{{ start|date:"F Y" }}</h2><small>{{ start|date:"j M" }} – {{ end|date:"j M Y" }} (inclusive)</small></div><form method="get" class="flex month-filter"><label for="month">Month</label><input id="month" type="month" name="month" value="{{ selected_month }}" max="{{ current_month }}"><button class="btnx">View</button></form></div>
+<div class="grid four metric-grid">
+  <article class="panel metric accent-green"><div class="metric-label">Total consumed</div><strong>{{ total }}</strong></article>
+  <article class="panel metric accent-amber"><div class="metric-label">Breakfast</div><strong>{{ breakfast }}</strong></article>
+  <article class="panel metric accent-blue"><div class="metric-label">Lunch</div><strong>{{ lunch }}</strong></article>
+  <article class="panel metric accent-purple"><div class="metric-label">Dinner</div><strong>{{ dinner }}</strong></article>
+</div>
+<section class="campus-section"><div class="sectionhead"><h2>Verified meal records</h2><a href="{% url 'history' %}">All booking decisions →</a></div><div class="panel table-responsive"><table class="table"><thead><tr><th>Meal date</th><th>Meal</th><th>Menu</th><th>Served at</th><th>Status</th></tr></thead><tbody>{% for a in served_rows %}<tr><td>{{ a.booking.meal.day|date:"j M Y" }}</td><td>{{ a.booking.meal.kind }}</td><td>{{ a.booking.meal.name }}</td><td>{{ a.served|date:"j M, g:i A" }}</td><td><span class="badgey">Verified</span></td></tr>{% empty %}<tr><td colspan="5">No verified servings recorded during this period.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% load ui static %}
+<!DOCTYPE html>
+<html lang="{% if te %}te{% else %}en{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SmartFood Campus{% endblock %} • Food Waste & Meal Management</title>
+  <link rel="icon" href="{% static 'images/logo.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/campus.css' %}">
+  {% block extra_head %}{% endblock %}
+  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/campus.js' %}" defer></script>
+</head>
+<body class="campus" {% if booking_last_deadline %}data-last-booking-deadline="{{ booking_last_deadline|date:'c' }}"{% endif %} {% if active == 'food' or active == 'menus' or active == 'home' or active == 'landing' %}data-day-rollover="{{ day_rollover|date:'c' }}"{% endif %}>
+  <header class="campus-header">
+    <div class="campus-nav shell">
+      <a class="campus-brand" href="{% url 'landing' %}"><span class="brand-icon" aria-hidden="true">🍽️</span><span>Smart<span class="brand-accent">Food</span> Campus</span></a>
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-controls="top-links" aria-expanded="false">☰ Menu</button>
+      <nav id="top-links" aria-label="Main navigation">
+        <a href="{% url 'landing' %}" {% if active == 'landing' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'food' %}" {% if active == 'food' %}aria-current="page"{% endif %}>{% if user.is_authenticated and user.kitchen %}Menu Manager{% else %}<span data-booking-label="Today's Menu">{% if booking_open_today %}Pre-Book Meals{% else %}Today's Menu{% endif %}</span>{% endif %}</a>
+        <a href="{% url 'food_survey' %}" {% if active == 'food_survey' %}aria-current="page"{% endif %}>Survey</a>
+        {% if user.is_authenticated %}
+          {% if user.kitchen %}<a href="{% url 'serve' %}">Meal Verification</a>{% else %}<a href="{% url 'history' %}">My Bookings</a><a href="{% url 'consumption' %}" {% if active == 'consumption' %}aria-current="page"{% endif %}>Meal History</a>{% endif %}
+          <a href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}>Dashboard</a>
+          {% if user.is_superuser and user.is_staff %}<a href="{% url 'hostel_admin' %}" {% if active == 'hostel_admin' %}aria-current="page"{% endif %}>Hostel Admin</a>{% endif %}
+          <a href="{% url 'password' %}" title="Change password">Account</a>
+          <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="nav-out">Sign out</button></form>
+        {% else %}
+          <a href="{% url 'student_login' %}" {% if portal == 'student' %}aria-current="page"{% endif %}>Student Login</a>
+          <a href="{% url 'kitchen_login' %}">Kitchen Login</a>
+          <a class="kitchen-link" href="{% url 'hostel_admin_login' %}" {% if portal == 'admin' %}aria-current="page"{% endif %}>Admin Login</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="campus-main shell {% if not user.is_authenticated %}guest-main{% endif %}">
+    {% for message in messages %}<div class="notice {{ message.tags }}" role="alert">{{ message }}<button class="bare" data-dismiss aria-label="Dismiss">×</button></div>{% endfor %}
+    {% block content %}
+      {% if user.is_authenticated %}
+        {% if user.kitchen and active != 'home' and active != 'prep' and active != 'hostel_admin' %}{% include 'dashboard/kitchen_nav.html' %}{% endif %}
+        {% block body %}{% endblock %}
+      {% else %}
+        {% block guest %}{% endblock %}
+      {% endif %}
+    {% endblock %}
+  </main>
+  <footer class="campus-footer"><div class="shell flex spread"><span>SmartFood Campus {% now "Y" %} • Verified Student Portal &amp; Zero-Waste Kitchen Management</span>{% include 'accounts/language.html' %}</div></footer>
+  <dialog id="confirm"><h2 id="question"></h2><p id="detail"></p><div class="flex"><button class="btnx secondary" id="no">Go back</button><button class="btnx" id="yes">Confirm</button></div></dialog>
+</body>
+</html>

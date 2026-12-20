@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Student Roster{% endblock %}
+{% block body %}
+<div class="sectionhead top"><div><h1>🎓 Student Roster</h1><p>Active hostel students and dietary allergy notes.</p></div>{% if user.is_superuser %}<a class="btnx" href="{% url 'people' %}">Manage accounts →</a>{% endif %}</div>
+<form class="flex mb-3"><input type="search" name="q" value="{{ q }}" placeholder="Search registration or name" aria-label="Search students"><button class="btnx">Search</button></form>
+<div class="panel table-responsive"><table class="table"><thead><tr><th>Registration</th><th>Name</th><th>Allergy alerts</th></tr></thead><tbody>{% for s in students %}<tr><td>{{ s.username }}</td><td>{{ s.display }}</td><td>{{ s.allergies|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3">No matching students.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

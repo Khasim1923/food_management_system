@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+  <h1>{% t "Kitchen stock" "వంటగది నిల్వలు" %}</h1>
+  <p>{% t 'Add purchases or record use. Don’t enter ingredients already deducted from a cooking plan.' 'కొన్నవి కలపండి లేదా వాడినవి తీసివేయండి. ప్లాన్‌లో తీసివేసినవి మళ్ళీ నమోదు చేయవద్దు.' %}</p>
+  <details class="panel mb-3" {% if form.errors %}open{% endif %}><summary>{% t 'Add a new ingredient' 'కొత్త సరుకు చేర్చండి' %}</summary><form method="post" class="fields">{% csrf_token %}{{ form.as_p }}<button class="btnx">{% t 'Add ingredient' 'చేర్చండి' %}</button></form></details>
+  <div class="stack">
+    {% for i in items %}
+      <article class="panel flex spread"><div><h3>{{ i.name }} · {{ i.stock|floatformat:'-3' }} {{ i.unit }}</h3><small>₹{{ i.price }} / {{ i.unit }} {% if i.expiry %} · {{ i.expiry|date:"j M Y" }}{% endif %}</small>
+        {% if i.expiry and i.expiry < today %}
+          <span class="badgey warn">{% t 'Expired' 'గడువు ముగిసింది' %}</span>
+        {% elif i.stock <= i.minimum %}
+          <span class="badgey warn">{% t 'Low stock' 'నిల్వ తక్కువ' %}</span>
+        {% endif %}
+        </div>
+        <form class="flex" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="item" value="{{ i.pk }}"><input class="qty"
+                                                                     name="qty"
+                                                                     type="number"
+                                                                     min=".001"
+                                                                     step=".001"
+                                                                     placeholder="{{ i.unit }}"
+                                                                     aria-label="{{ i.name }} quantity in {{ i.unit }}"
+                                                                     required>
+          <button class="btnx" name="action" value="in">{% icon 'plus' %}{% t 'Add' 'కలపండి' %}</button><button class="btnx secondary"
+                                                                                                                name="action"
+                                                                                                                value="out"
+                                                                                                                data-confirm="{% t 'Remove stock?' 'నిల్వ తీసివేయాలా?' %}"
+                                                                                                                data-detail="{{ i.name }} ({{ i.unit }})">{% icon 'minus' %}{% t 'Use' 'వాడండి' %}</button>
+        </form>
+      </article>
+    {% empty %}
+      <div class="empty">{% t 'No ingredients yet.' 'ఇంకా సరుకులు లేవు.' %}</div>
+    {% endfor %}
+  </div>
+  <div class="sectionhead">
+    <h2>{% t 'Recent changes' 'ఇటీవలి మార్పులు' %}</h2>
+  </div>
+  <div class="panel">{% for x in moves %}<div class="line"><div>{{ x.item.name }} · {{ x.delta }} {{ x.item.unit }}</div><small>{{ x.staff.display }} · {{ x.created|date:"j M, g:i A" }}</small></div>{% empty %}—{% endfor %}</div>
+{% endblock %}
